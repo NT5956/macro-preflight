@@ -84,5 +84,16 @@ def main(argv=None):
                     or result["keyboard_events"] or result["window_metadata"]))
 
 
+def check_batch(paths):
+    """Run every staged file and keep the highest exit status."""
+    status = 0
+    for index, path in enumerate(paths, 1):
+        print(f"Recording {index} of {len(paths)}", flush=True)
+        status = max(status, main(["--", path]))
+    return status
+
+
 if __name__ == "__main__":
+    if sys.argv[1:3] == ["--batch", "--"]:
+        sys.exit(check_batch(sys.argv[3:]))
     sys.exit(main())

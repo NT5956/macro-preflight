@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: macro-preflight
+        name: Check recordings for sensitive or unbalanced input
+        entry: python preflight.py --batch --
+        language: system
+        files: '(?i)\.ttp$'
+        types: [file]
+        require_serial: true

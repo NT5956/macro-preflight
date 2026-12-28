@@ -41,3 +41,25 @@ class Tests(unittest.TestCase):
                 self.assertEqual(path.read_text(), raw)
                 if code == 1:
                     self.assertEqual(json.loads(out.getvalue())["held_at_end"], 0)
+
+    def test_batch_hook(self):
+        import subprocess
+        import sys
+        script = Path(__file__).resolve().with_name("preflight.py")
+        with TemporaryDirectory() as tmp:
+            def run(*names):
+                return subprocess.run(
+                    [sys.executable, "-B", str(script), "--batch", "--", *names],
+                    cwd=tmp, text=True, capture_output=True,
+                )
+
+            private = "-PRIVATE_MARKER.ttp"
+            clean = "second file.ttp"
+            (Path(tmp) / private).write_text('[[0,"kd",{"c":"x"}]]')
+            (Path(tmp) / clean).write_text('[[0,"m",10,20]]')
+            self.assertEqual(run(clean).returncode, 0)
+            self.assertEqual(run(private, clean).returncode, 1)
+            result = run("missing.ttp", private, clean)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("Recording 3 of 3", result.stdout)
+            self.assertNotIn("PRIVATE_MARKER", result.stdout + result.stderr)

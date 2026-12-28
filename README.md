@@ -37,6 +37,28 @@ locations, timing, arbitrary metadata and even aggregate reports may reveal
 information. The checker does not inspect arbitrary metadata for secrets,
 sanitize files, or parse binary .rec files.
 
+## Check staged recordings with pre-commit
+
+If your project already uses pre-commit, copy [preflight.py](preflight.py)
+into its root. Copy the local hook from
+[.pre-commit-config.yaml](.pre-commit-config.yaml) into the existing
+`repos` list, or use the whole file for a new configuration. The hook
+uses the `python` on your PATH. Run these commands in the project root:
+
+    pre-commit install
+    pre-commit run macro-preflight --all-files
+
+The first command enables checks on future commits. The second checks
+tracked recordings, including files already committed. The hook runs
+locally on staged .ttp files, checks each file even after a failure and
+blocks the commit on exit 1 or 2. Reports use numbers instead of names.
+Run the checker on individual files to identify which ones need review.
+Leave private recordings out of Git even if the hook passes.
+
+To try the same batch check without pre-commit, use:
+
+    python preflight.py --batch -- first.ttp second.ttp
+
 ## Contribute
 
 Run the tests with:
